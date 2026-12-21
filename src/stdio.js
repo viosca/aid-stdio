@@ -898,25 +898,27 @@
     function flushModuleContext(modId, inText, inStop, env = {}) {
         const st = env.state || (typeof state === "object" ? state : null);
         const fdState = st && st._aid_fd;
-        if (!fdState || fdState.ownerMod !== modId || fdState.flushed.context) {
+        if (!fdState || fdState.ownerMod !== modId || !fdState.flushed || fdState.flushed.context) {
             return [inText, Boolean(inStop)];
         }
         fdState.flushed.context = true;
 
-        const llmRedirects = {};
-        if (fdState.redirects[1] === "llm") llmRedirects[1] = "llm";
-        if (fdState.redirects[2] === "llm") llmRedirects[2] = "llm";
-        if (fdState.redirects[3] === "llm") llmRedirects[3] = "llm";
-        const routed = routeOutput(
-            { stdout: fdState.stdout, stderr: fdState.stderr, llm: fdState.llm },
-            { redirects: llmRedirects, meta: fdState.meta },
-            {
-                ...env,
-                actor: fdState.actor,
-                isCommand: true
-            }
-        );
-        if (routed.llmText) fdState.llmQueue.push(routed.llmText);
+        if (fdState.redirects) {
+            const llmRedirects = {};
+            if (fdState.redirects[1] === "llm") llmRedirects[1] = "llm";
+            if (fdState.redirects[2] === "llm") llmRedirects[2] = "llm";
+            if (fdState.redirects[3] === "llm") llmRedirects[3] = "llm";
+            const routed = routeOutput(
+                { stdout: fdState.stdout, stderr: fdState.stderr, llm: fdState.llm },
+                { redirects: llmRedirects, meta: fdState.meta },
+                {
+                    ...env,
+                    actor: fdState.actor,
+                    isCommand: true
+                }
+            );
+            if (routed.llmText) fdState.llmQueue.push(routed.llmText);
+        }
 
         if (fdState.llmQueue.length > 0) {
             const block = `<SYSTEM>\n[Command Output]\n${fdState.llmQueue.join("\n")}\n</SYSTEM>`;
@@ -928,7 +930,7 @@
     function flushModuleOutput(modId, inText, env = {}, runtimeStreams = {}) {
         const st = env.state || (typeof state === "object" ? state : null);
         const fdState = st && st._aid_fd;
-        if (!fdState || fdState.ownerMod !== modId || fdState.flushed.output) {
+        if (!fdState || fdState.ownerMod !== modId || !fdState.flushed || fdState.flushed.output || !fdState.redirects) {
             return { handled: false, text: inText };
         }
         fdState.flushed.output = true;
