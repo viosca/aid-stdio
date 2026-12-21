@@ -1,0 +1,20 @@
+{
+  "name": "aid-stdio",
+  "version": "1.0.0",
+  "description": "Shared Unix-style FD 0-4 I/O redirection, Story Card target routing, targeted toast emission, and Multiplayer roster discovery for AI Dungeon scripts",
+  "main": "src/stdio.js",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "test": "node scripts/build.js && node test/test_aid_mp.js && node test/test_aid_stdio.js"
+  },
+  "keywords": [
+    "ai-dungeon",
+    "stdio",
+    "redirection",
+    "multiplayer",
+    "toast",
+    "storycards"
+  ],
+  "author": "Randy Viosca (@Random_Variable on AI Dungeon)",
+  "license": "MIT"
+}

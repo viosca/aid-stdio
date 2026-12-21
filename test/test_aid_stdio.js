@@ -1,0 +1,178 @@
+#!/usr/bin/env node
+"use strict";
+
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+const assert = require("assert");
+const AIDMp = require("../src/aid-mp.js");
+const AIDStdio = require("../src/stdio.js");
+
+console.log("==================================================================");
+console.log("  TEST SUITE: AID-Stdio (FD 0-4, Story Cards, Toasts & Boundary)");
+console.log("==================================================================");
+
+// 1. unwrapCommandInputWithActor (Say/Do, apostrophes, curly quotes, balanced parens)
+{
+    const roster = AIDMp.discoverRoster({
+        storyCards: [
+            { title: "O'Malley", type: "player", description: "{player: true}" },
+            { title: "Sam", type: "player", description: '{player: true, aliases: "Sammy"}' }
+        ]
+    });
+
+    const u1 = AIDStdio.unwrapCommandInputWithActor('> O\'Malley says, "/ie -i"', roster);
+    assert.strictEqual(u1.actor, "O'Malley");
+    assert.strictEqual(u1.command, "/ie -i");
+
+    const u2 = AIDStdio.unwrapCommandInputWithActor('> Sammy says, \u201C/print "hi" >toast(Sam)\u201D.', roster);
+    assert.strictEqual(u2.actor, "Sam");
+    assert.strictEqual(u2.command, '/print "hi" >toast(Sam)');
+
+    const u3 = AIDStdio.unwrapCommandInputWithActor('> [POV: 3rd/omniscient] Sam /print "clue" >>card("Notes", notes)', roster);
+    assert.strictEqual(u3.actor, "Sam");
+    assert.strictEqual(u3.command, '/print "clue" >>card("Notes", notes)');
+
+    const u4 = AIDStdio.unwrapCommandInputWithActor('> You say, "/ec "hi""', roster);
+    assert.strictEqual(u4.actor, null);
+    assert.strictEqual(u4.command, '/ec "hi"');
+
+    const u5 = AIDStdio.unwrapCommandInputWithActor('> You /ie -i)', roster);
+    assert.strictEqual(u5.actor, null);
+    assert.strictEqual(u5.command, "/ie -i");
+    console.log("   ✔ 1. unwrapCommandInputWithActor (apostrophes, curly quotes, balanced parens) verified");
+}
+
+// 2. parseRedirections (FD 0-4, &> coalescing, >&N meta cloning, fail-closed errors)
+{
+    const p1 = AIDStdio.parseRedirections('"Hello" >toast(Sam, scouts) 4>>card("Session Log", notes)');
+    assert.strictEqual(p1.cleanArgs, '"Hello"');
+    assert.strictEqual(p1.redirects[1], "toast");
+    assert.deepStrictEqual(p1.meta[1], { mode: "append", targets: ["Sam", "scouts"] });
+    assert.strictEqual(p1.redirects[4], "storycard");
+    assert.deepStrictEqual(p1.meta[4], { mode: "append", card: { title: "Session Log", field: "description" } });
+    assert.strictEqual(p1.errors.length, 0);
+
+    const p2 = AIDStdio.parseRedirections('>toast(Sam) 2>&1');
+    assert.strictEqual(p2.redirects[2], "toast");
+    assert.deepStrictEqual(p2.meta[2], { mode: "append", targets: ["Sam"] });
+    assert.notStrictEqual(p2.meta[2], p2.meta[1], "2>&1 must deep-clone meta");
+
+    const p3 = AIDStdio.parseRedirections('>toast(none)');
+    assert.strictEqual(p3.redirects[1], "null");
+    assert.strictEqual(p3.meta[1], undefined);
+
+    // Fail-closed on malformed redirections
+    const pErr = AIDStdio.parseRedirections('secret >card("Notes", bogusfield) 2>toast(Sam');
+    assert.strictEqual(pErr.cleanArgs, "secret");
+    assert.strictEqual(pErr.redirects[1], "null", "Malformed FD 1 must fail closed to null");
+    assert.strictEqual(pErr.redirects[2], "null", "Unclosed '(' on FD 2 must fail closed to null");
+    assert.strictEqual(pErr.errors.length, 2);
+    console.log("   ✔ 2. parseRedirections (FD 0-4, >&N meta cloning, fail-closed errors) verified");
+}
+
+// 3. emitToast (SP string vs MP AidToastEntry[] promotion & coalescing)
+{
+    const spState = {};
+    AIDStdio.emitToast("Line 1", { state: spState });
+    AIDStdio.emitToast("Line 2", { state: spState });
+    assert.strictEqual(spState.message, "Line 1\nLine 2", "Single-player broadcast must stay plain string");
+
+    const mpState = { message: "Global alert" };
+    const roster = AIDMp.discoverRoster({
+        storyCards: [
+            { title: "Sam", type: "player", description: '{player: true, groups: "party"}' },
+            { title: "Elena", type: "player", description: '{player: true, groups: "party"}' }
+        ]
+    });
+    AIDStdio.emitToast("Secret A", { state: mpState, roster }, { targets: ["Sam"] });
+    AIDStdio.emitToast("Secret B", { state: mpState, roster }, { targets: ["Sam"] });
+    assert(Array.isArray(mpState.message) && mpState.message.length === 2);
+    assert.deepStrictEqual(mpState.message[0], { text: "Global alert", visibleTo: ["Sam", "Elena"] });
+    assert.deepStrictEqual(mpState.message[1], { text: "Secret A\nSecret B", visibleTo: ["Sam"] });
+    console.log("   ✔ 3. emitToast (SP string + MP AidToastEntry[] promotion & coalescing) verified");
+}
+
+// 4. writeStoryCardTarget & routeOutput (&>card coalescing, Brain skip, LSIv2 blacklist, CSCP stamp)
+{
+    const cards = [
+        { title: "Elena", keys: '"agent"', type: "Brain", entry: "IE brain", description: "mind" },
+        { title: "Elena", keys: "elena\u200D\uFE00\u200Dabc\u200D\uFE00\u200D", type: "character", entry: "Old entry", description: "Old notes" },
+        { title: "Shared Library", keys: "Shared Library", type: "class", entry: "userCode()", description: "" }
+    ];
+    const st = {};
+    const rOk = AIDStdio.routeOutput(
+        { stdout: "Out line", stderr: "Err line" },
+        AIDStdio.parseRedirections('&>card("Elena", notes)'),
+        { state: st, storyCards: cards }
+    );
+    assert.strictEqual(rOk.cardWrites, 1, "&>card must coalesce stdout+stderr into 1 write");
+    assert.strictEqual(cards[0].description, "mind", "Brain card must be skipped");
+    assert.strictEqual(cards[1].description, "Out line\nErr line");
+
+    // Preserve CSCP stamp on keys
+    const rKeys = AIDStdio.writeStoryCardTarget(
+        { mode: "append", card: { title: "Elena", field: "keys" } },
+        "elena_extra",
+        { storyCards: cards }
+    );
+    assert.strictEqual(rKeys.ok, true);
+    assert(cards[1].keys.endsWith("\u200D\uFE00\u200Dabc\u200D\uFE00\u200D"), "CSCP stamp on keys must be preserved");
+    assert(cards[1].keys.includes("elena_extra"));
+
+    // Reject LSIv2 card
+    const rBlock = AIDStdio.writeStoryCardTarget(
+        { mode: "overwrite", card: { title: "Shared Library", field: "entry" } },
+        "pwned()",
+        { storyCards: cards }
+    );
+    assert.strictEqual(rBlock.ok, false);
+    assert.strictEqual(cards[2].entry, "userCode()");
+    console.log("   ✔ 4. writeStoryCardTarget & routeOutput (&> coalescing, Brain skip, LSIv2 block, CSCP stamp) verified");
+}
+
+// 5. Boundary helpers (beginModuleInput -> commitModuleCommand -> flushModuleContext -> flushModuleOutput)
+{
+    const cards = [{ title: "Sam", type: "player", description: "{player: true}" }];
+    const st = {};
+    const env = { state: st, info: { actionCount: 3, characters: [{ name: "Sam" }] }, storyCards: cards };
+
+    const turnCtx = AIDStdio.beginModuleInput("aid-modules", '> Sam /print "hi" >llm 4>>card("Log", notes)', env);
+    assert.strictEqual(turnCtx.actor, "Sam");
+    assert.strictEqual(turnCtx.cleanCommand, '/print "hi"');
+
+    const inOut = AIDStdio.commitModuleCommand("aid-modules", turnCtx, {
+        env,
+        rawInput: '> Sam /print "hi" >llm 4>>card("Log", notes)',
+        stdout: "hi"
+    });
+    assert.strictEqual(inOut, '> Sam /print "hi" >llm 4>>card("Log", notes)');
+    assert.strictEqual(st._aid_fd.allowAiTurn, true);
+
+    const [ctxText, ctxStop] = AIDStdio.flushModuleContext("aid-modules", "Story so far.", false, env);
+    assert.strictEqual(ctxStop, false);
+    assert(ctxText.includes("<SYSTEM>\n[Command Output]"), "flushModuleContext must inject LLM queue");
+
+    const outRes = AIDStdio.flushModuleOutput("aid-modules", "LLM reply text.", env);
+    assert.strictEqual(outRes.handled, true);
+    assert.strictEqual(outRes.text, "\u200B");
+    const logCard = cards.find(c => c.title === "Log");
+    assert(logCard && logCard.description === "LLM reply text.", "FD 4 must write LLM output to Log card");
+    console.log("   ✔ 5. Boundary lifecycle helpers (FD 4 llmOut routing) verified");
+}
+
+// 6. Built UMD bundle evaluation check
+{
+    const bundlePath = path.resolve(__dirname, "..", "library-aid-stdio.js");
+    const code = fs.readFileSync(bundlePath, "utf8");
+    const sandbox = { globalThis: null };
+    sandbox.globalThis = sandbox;
+    vm.runInNewContext(code, sandbox);
+    assert(sandbox.AIDMp && typeof sandbox.AIDMp.discoverRoster === "function");
+    assert(sandbox.AIDStdio && typeof sandbox.AIDStdio.parseRedirections === "function");
+    console.log("   ✔ 6. library-aid-stdio.js UMD bundle exports AIDMp and AIDStdio cleanly");
+}
+
+console.log("\n==================================================================");
+console.log("  🎉 ALL AID-STDIO TESTS PASSED (100% SUCCESS)");
+console.log("==================================================================");
