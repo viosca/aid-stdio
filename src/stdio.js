@@ -943,11 +943,12 @@
                 actor: fdState.actor,
                 isCommand: true
             });
-            if (fdState.mirrorActionToToast && fdState.redirects[1] === "action" && fdState.redirects[2] !== "null" && routed.actionText) {
+            const isActionOut = fdState.redirects[1] === "action" || fdState.redirects[1] === "default";
+            if (fdState.mirrorActionToToast && isActionOut && fdState.redirects[2] !== "null" && routed.actionText) {
                 emitToast(routed.actionText, env, { actor: fdState.actor, isCommand: true });
             }
             delete st._aid_fd;
-            const outText = fdState.redirects[1] === "action"
+            const outText = isActionOut
                 ? routed.actionText
                 : (routed.actionText || "\u200B");
             return { handled: true, text: outText };

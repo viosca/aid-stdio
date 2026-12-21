@@ -29,9 +29,9 @@ const banner = [
     `// Built: ${buildTime}`,
     "// Author: Randy Viosca (@Random_Variable on AI Dungeon) | License: MIT",
     "// ============================================================================",
-    `const AID_STDIO_VERSION = ${JSON.stringify(pkg.version)};`,
-    `const AID_STDIO_GIT_HASH = ${JSON.stringify(gitHash)};`,
-    `const AID_STDIO_TIMESTAMP = ${JSON.stringify(buildTime)};`,
+    `var AID_STDIO_VERSION = ${JSON.stringify(pkg.version)};`,
+    `var AID_STDIO_GIT_HASH = ${JSON.stringify(gitHash)};`,
+    `var AID_STDIO_TIMESTAMP = ${JSON.stringify(buildTime)};`,
     ""
 ].join("\n");
 
