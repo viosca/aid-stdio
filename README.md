@@ -1,5 +1,10 @@
 # AID-Stdio
 
+![AID-Stdio Hero Banner](assets/aid-stdio-banner.jpg)
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Zero Dependencies](https://img.shields.io/badge/dependencies-0-success.svg)]()
+
 Shared Unix-style `FD 0–4` I/O redirection, Story Card target routing (`>card(...)`, `>>card(...)`), targeted `state.message` toast emission (`>toast(...)`), and Multiplayer player-roster discovery (`src/aid-mp.js`) for AI Dungeon scripts.
 
 ## Modules
