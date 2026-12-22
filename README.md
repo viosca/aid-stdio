@@ -22,6 +22,50 @@ Shared Unix-style `FD 0–4` I/O redirection, Story Card target routing (`>card(
   - `formatPrintf(rawArgs)`
   - Boundary helpers: `beginModuleInput`, `commitModuleCommand`, `flushModuleContext`, `flushModuleOutput`
 
+## In-Game Usage (Players & DMs)
+
+During gameplay, any supported slash command (such as `/ie`, `/ec`, `/aid-modules`, `/print`, or `/printf`) can use Unix-style FD redirections at the end of the command. This is especially useful in **Multiplayer** or **DM-led** adventures where a DM wants to inspect state, trigger card generation, or whisper/route notes without cluttering the story log.
+
+### FD `0–4` Reference
+
+| FD | Stream | Default | Common Targets / Helpers |
+| :--- | :--- | :--- | :--- |
+| **`0`** | **Input (`stdin`)** | `default` (`action`) | `0>null` (suppress `> You /cmd` echo with `\u200B`), `0>action` |
+| **`1`** | **Command Output (`stdout`)** | `default` (`action`) | `>toast`, `>toast(actor)`, `>action`, `>llm`, `>null`, `>card("Title", field)`, `>>card(...)` |
+| **`2`** | **Errors / Warnings (`stderr`)** | `default` (`toast`) | `2>toast`, `2>toast(actor)`, `2>action`, `2>llm`, `2>null`, `2>&1`, `2>card(...)` |
+| **`3`** | **LLM Context (`stdllm`)** | `llm` | `3>llm`, `3>toast`, `3>action`, `3>null`, `3>card(...)` |
+| **`4`** | **AI Continuation (`llmOut`)** | *(AI turn only)* | `4>card("Title", field)`, `4>>card(...)`, `4>toast(...)`, `4>null` |
+
+**Shorthands & Helpers:**
+- `>-toast` (`0>null >toast`) — Suppresses the player input echo and delivers output privately as a toast.
+- `>+action` (`0>null >action`) — Suppresses the input echo and prints only the command output into the story.
+- `&>target` — Redirects both `FD 1` and `FD 2` to `target` (e.g., `&>null`, `&>toast`, `&>>card("DM Log", notes)`).
+- `storycard(...)` is an alias for `card(...)`; fields can be `entry` (default) or `notes` (`description`).
+
+### Gameplay & DM Examples
+- **Silent diagnostics (no story clutter):**
+  ```text
+  /ie -i >-toast
+  ```
+- **DM-only toast to a specific player (or group) in Multiplayer:**
+  ```text
+  /ec -i >toast(Sam)
+  /printf "Check your inventory." >-toast(Sam, Alex)
+  ```
+- **Whisper a note to the Story LLM without printing it in the story:**
+  ```text
+  /printf "Remember that the vault door is rigged." 0>null >llm
+  ```
+- **Log command output or AI continuation directly into a Story Card:**
+  ```text
+  /ie -s >>card("DM Notes", notes)
+  /ie --think "Elena" 4>>card("Scene Log", entry)
+  ```
+- **Silence everything (both output and errors):**
+  ```text
+  /ec -p "Guard" 0>null &>null
+  ```
+
 ## Usage
 
 ### 1. Ecosystem Role (`aid-modules`)
