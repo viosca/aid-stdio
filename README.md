@@ -115,6 +115,3 @@ In AI Dungeon, each script slot runs in its own isolated QuickJS VM, so `globalT
 ```bash
 npm test
 ```
-
-## Roadmap / Future Ideas
-- **Per-Player Public-Key Toast Encryption:** Optional pure-JS (`BigInt`) public-key encryption in QuickJS for `AidToastEntry` payloads (`visibleTo` recipients publish public keys on player/registry cards; client UIs like QoL Tool decrypt locally with the player's browser-held private key).
