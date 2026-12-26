@@ -71,9 +71,25 @@ console.log("=================================================================="
     const out = c.wrapContextLore(ctx, cards);
     assert(out.includes("{ Bonds: Elena\n> Tie: Ally\n> Standing: Trusted\n}"), "Expected Elena wrapped with Bonds type");
     assert(!out.includes("{ Person: Marcus"), "Already containerized Marcus must not be double-wrapped");
-    assert(!out.includes("{ Card: DupA"), "Ambiguous duplicate entry must not be wrapped");
+    assert(!out.includes("{ lore: DupA"), "Ambiguous duplicate entry must not be wrapped");
     assert(out.endsWith("Recent Story:\nElena nods across the table."), "Recent Story must remain untouched");
     console.log("   ✔ 5. Non-destructive wrapContextLore (custom header, no double-wrap, duplicate guard) verified");
+}
+
+// 6. Tagname-free pass-through & missing type handling (no invented "Card" default, optional requireType)
+{
+    const c = new Container({ style: "brace" });
+    assert.strictEqual(c.wrap("Fact.", { type: "custom_tag", title: "Alpha" }), "{ custom_tag: Alpha\nFact.\n}");
+    assert.strictEqual(c.wrap("Fact.", { title: "Alpha" }), "{ Alpha\nFact.\n}");
+    assert.strictEqual(c.wrap("Fact."), "{\nFact.\n}");
+
+    const b = new Container({ style: "bracket" });
+    assert.strictEqual(b.wrap("Fact.", { title: "Alpha" }), "[Alpha]\nFact.\n[/Alpha]");
+    assert.strictEqual(b.wrap("Fact."), "[\nFact.\n]");
+
+    const strict = new Container({ style: "brace", requireType: true });
+    assert.throws(() => strict.wrap("Fact.", { title: "Alpha" }), /meta\.type is required/);
+    console.log("   ✔ 6. Tagname-free pass-through, typeless containers, & requireType verified");
 }
 
 console.log("\n==================================================================");

@@ -51,7 +51,8 @@
          * @param {"brace"|"bracket"|"xml"|"{}"|"[]"|"<>"} [options.style="brace"]
          * @param {string|Function} [options.open] Custom opening delimiter or `(meta) => string`
          * @param {string|Function} [options.close] Custom closing delimiter or `(meta) => string`
-         * @param {string} [options.defaultType="Card"] Default type label when `meta.type` is omitted/generic
+         * @param {string} [options.defaultType=""] Optional fallback type label when `meta.type` is omitted
+         * @param {boolean} [options.requireType=false] Throw if `meta.type` is missing (and no `defaultType` / custom `open`)
          * @param {number} [options.maxLen=0] Optional total max length (0 or Infinity = unlimited)
          * @param {Function} [options.clip] Optional `(body, maxBodyLen) => string`
          * @param {RegExp} [options.anyContainerRx] Pattern for detecting any existing container
@@ -60,7 +61,8 @@
             this.style = normalizeStyle(options.style);
             this.customOpen = options.open !== undefined ? options.open : null;
             this.customClose = options.close !== undefined ? options.close : null;
-            this.defaultType = String(options.defaultType || "Card").trim() || "Card";
+            this.defaultType = String(options.defaultType ?? "").trim();
+            this.requireType = Boolean(options.requireType);
             this.maxLen = (typeof options.maxLen === "number" && options.maxLen > 0) ? options.maxLen : Infinity;
             this.clip = typeof options.clip === "function" ? options.clip : defaultClip;
             this.anyContainerRx = options.anyContainerRx instanceof RegExp
@@ -76,33 +78,43 @@
          * @returns {{ open: string, close: string }}
          */
         resolveDelimiters(meta = {}) {
-            const type = String(meta?.type || "").trim();
-            const title = String(meta?.title || "").trim();
-            const labelType = (type && !/^(?:class|lore|custom|auto|auto-cards)$/i.test(type))
-                ? type
-                : this.defaultType;
+            const type = String(meta?.type ?? "").trim();
+            const title = String(meta?.title ?? "").trim();
+            const labelType = type || this.defaultType;
+
+            if (this.requireType && !labelType && this.customOpen === null) {
+                throw new Error("Container: meta.type is required");
+            }
 
             let open;
             if (typeof this.customOpen === "function") {
-                open = String(this.customOpen({ type: labelType, rawType: type, title }) ?? "");
+                open = String(this.customOpen({ type: labelType, title }) ?? "");
             } else if (typeof this.customOpen === "string") {
                 open = this.customOpen;
             } else if (this.style === "bracket") {
-                open = title ? `[${labelType}: ${title}]\n` : (type ? `[${labelType}]\n` : "[\n");
+                if (labelType && title) open = `[${labelType}: ${title}]\n`;
+                else if (labelType) open = `[${labelType}]\n`;
+                else if (title) open = `[${title}]\n`;
+                else open = "[\n";
             } else if (this.style === "xml") {
                 const tag = sanitizeXmlTag(labelType, "container");
                 open = title ? `<${tag} name="${escapeXmlAttr(title)}">\n` : `<${tag}>\n`;
             } else {
-                open = title ? `{ ${labelType}: ${title}\n` : (type ? `{ ${labelType}:\n` : "{\n");
+                if (labelType && title) open = `{ ${labelType}: ${title}\n`;
+                else if (labelType) open = `{ ${labelType}:\n`;
+                else if (title) open = `{ ${title}\n`;
+                else open = "{\n";
             }
 
             let close;
             if (typeof this.customClose === "function") {
-                close = String(this.customClose({ type: labelType, rawType: type, title }) ?? "");
+                close = String(this.customClose({ type: labelType, title }) ?? "");
             } else if (typeof this.customClose === "string") {
                 close = this.customClose;
             } else if (this.style === "bracket") {
-                close = title ? `\n[/${labelType}]` : (type ? `\n[/${labelType}]` : "\n]");
+                if (labelType) close = `\n[/${labelType}]`;
+                else if (title) close = `\n[/${title}]`;
+                else close = "\n]";
             } else if (this.style === "xml") {
                 const tag = sanitizeXmlTag(labelType, "container");
                 close = `\n</${tag}>`;
