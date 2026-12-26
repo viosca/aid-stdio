@@ -968,6 +968,77 @@
         return { handled: false, text: inText };
     }
 
+    function getContainerCtor() {
+        if (typeof globalThis !== "undefined" && typeof globalThis.Container === "function") {
+            return globalThis.Container;
+        }
+        if (typeof require === "function") {
+            try {
+                const mod = require("./container.js");
+                if (mod && typeof mod.Container === "function") return mod.Container;
+            } catch (_) {}
+        }
+        return null;
+    }
+
+    /**
+     * Non-destructively wraps uncontainerized Story Card entries inside the lore
+     * region of `contextText` (before `Recent Story:`), regardless of whether
+     * the lore header is `World Lore:` or a custom rewritten header.
+     *
+     * @param {string} contextText
+     * @param {Array<Object>} cards
+     * @param {Object} [containerOrOpts] A `Container` instance or `Container` constructor options
+     * @param {Object} [options]
+     * @returns {string}
+     */
+    function wrapContextLore(contextText, cards, containerOrOpts = {}, options = {}) {
+        const text = String(contextText ?? "");
+        if (!text || !Array.isArray(cards) || cards.length === 0) return text;
+
+        let container = null;
+        if (containerOrOpts && typeof containerOrOpts.wrap === "function" && typeof containerOrOpts.isWrapped === "function") {
+            container = containerOrOpts;
+        } else {
+            const ContainerCtor = getContainerCtor();
+            if (!ContainerCtor) return text;
+            container = new ContainerCtor(containerOrOpts || { style: "brace" });
+        }
+
+        const minLen = Number.isInteger(options.minLen) ? options.minLen : 15;
+        const isSystemCard = typeof options.isSystemCard === "function"
+            ? options.isSystemCard
+            : (c) => !c || c.type === "SysConfig" || c.type === "SysTask" || c.isPinned === true;
+
+        const recentMatch = text.match(/(?:^|\n)[ \t]*Recent\s+Story\s*:/i);
+        const loreEnd = recentMatch ? recentMatch.index : text.length;
+        let loreSlice = text.slice(0, loreEnd);
+        const tailSlice = text.slice(loreEnd);
+
+        const entryCounts = new Map();
+        const candidates = [];
+        for (const c of cards) {
+            if (!c || isSystemCard(c)) continue;
+            const entry = String(c.entry || c.value || "").trim();
+            const title = String(c.title || "").trim();
+            if (!title || entry.length < minLen) continue;
+            if (container.isWrapped(entry, { type: c.type, title }, true)) continue;
+            if (entry.toLowerCase().startsWith(title.toLowerCase())) continue;
+            entryCounts.set(entry, (entryCounts.get(entry) || 0) + 1);
+            candidates.push({ card: c, entry, title });
+        }
+
+        for (const item of candidates) {
+            if (entryCounts.get(item.entry) !== 1) continue;
+            const idx = loreSlice.indexOf(item.entry);
+            if (idx === -1) continue;
+            const wrapped = container.wrap(item.entry, { type: item.card.type, title: item.title });
+            loreSlice = loreSlice.slice(0, idx) + wrapped + loreSlice.slice(idx + item.entry.length);
+        }
+
+        return loreSlice + tailSlice;
+    }
+
     return {
         cleanPlayerName,
         unwrapCommandInputWithActor,
@@ -980,6 +1051,7 @@
         beginModuleInput,
         commitModuleCommand,
         flushModuleContext,
-        flushModuleOutput
+        flushModuleOutput,
+        wrapContextLore
     };
 });

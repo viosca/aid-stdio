@@ -49,34 +49,7 @@ console.log("=================================================================="
     console.log("   ✔ 4. Custom EC-style delimiters, maxLen, process(), & safe unwrap verified");
 }
 
-// 5. Non-destructive wrapContextLore (with rewritten ECContextHeader, skips already wrapped & duplicates)
-{
-    const c = new Container({ style: "brace" });
-    const cards = [
-        { type: "Bonds", title: "Elena", entry: "> Tie: Ally\n> Standing: Trusted" },
-        { type: "Person", title: "Marcus", entry: "{ Entity: Marcus\nA scarred captain.\n}" },
-        { type: "SysConfig", title: "System Modules", entry: "> Enable: true" },
-        { type: "lore", title: "DupA", entry: "Identical duplicate lore block." },
-        { type: "lore", title: "DupB", entry: "Identical duplicate lore block." }
-    ];
-    const ctx = [
-        "Named Entities (NER):",
-        "> Tie: Ally\n> Standing: Trusted",
-        "{ Entity: Marcus\nA scarred captain.\n}",
-        "Identical duplicate lore block.",
-        "",
-        "Recent Story:",
-        "Elena nods across the table."
-    ].join("\n");
-    const out = c.wrapContextLore(ctx, cards);
-    assert(out.includes("{ Bonds: Elena\n> Tie: Ally\n> Standing: Trusted\n}"), "Expected Elena wrapped with Bonds type");
-    assert(!out.includes("{ Person: Marcus"), "Already containerized Marcus must not be double-wrapped");
-    assert(!out.includes("{ lore: DupA"), "Ambiguous duplicate entry must not be wrapped");
-    assert(out.endsWith("Recent Story:\nElena nods across the table."), "Recent Story must remain untouched");
-    console.log("   ✔ 5. Non-destructive wrapContextLore (custom header, no double-wrap, duplicate guard) verified");
-}
-
-// 6. Tagname-free pass-through & missing type handling (no invented "Card" default, optional requireType)
+// 5. Tagname-free pass-through & missing type handling (no invented "Card" default, optional requireType)
 {
     const c = new Container({ style: "brace" });
     assert.strictEqual(c.wrap("Fact.", { type: "custom_tag", title: "Alpha" }), "{ custom_tag: Alpha\nFact.\n}");

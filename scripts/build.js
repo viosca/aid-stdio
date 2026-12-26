@@ -8,6 +8,7 @@ const { execSync } = require("child_process");
 
 const ROOT_DIR = path.resolve(__dirname, "..");
 const SRC_MP = path.join(ROOT_DIR, "src", "aid-mp.js");
+const SRC_CONTAINER = path.join(ROOT_DIR, "src", "container.js");
 const SRC_STDIO = path.join(ROOT_DIR, "src", "stdio.js");
 const OUT_LIB = path.join(ROOT_DIR, "library-aid-stdio.js");
 const pkg = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, "package.json"), "utf8"));
@@ -21,6 +22,7 @@ try {
 
 const buildTime = new Date().toISOString().replace("T", " ").slice(0, 19) + " UTC";
 const mpCode = fs.readFileSync(SRC_MP, "utf8");
+const containerCode = fs.readFileSync(SRC_CONTAINER, "utf8");
 const stdioCode = fs.readFileSync(SRC_STDIO, "utf8");
 
 const banner = [
@@ -35,7 +37,7 @@ const banner = [
     ""
 ].join("\n");
 
-const bundle = `${banner}\n${mpCode.trimEnd()}\n\n${stdioCode.trimEnd()}\n`;
+const bundle = `${banner}\n${mpCode.trimEnd()}\n\n${containerCode.trimEnd()}\n\n${stdioCode.trimEnd()}\n`;
 new vm.Script(bundle, { filename: "library-aid-stdio.js" });
 fs.writeFileSync(OUT_LIB, bundle, "utf8");
 

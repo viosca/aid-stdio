@@ -203,57 +203,6 @@
             const next = typeof fn === "function" ? fn(inner, ...args) : inner;
             return this.wrap(next, meta);
         }
-
-        /**
-         * Non-destructively wraps uncontainerized card entries inside the lore region
-         * of `contextText` (before `Recent Story:`), regardless of whether the lore
-         * header is `World Lore:` or a custom rewritten header (e.g. `ECContextHeader`).
-         *
-         * @param {string} contextText
-         * @param {Array<Object>} cards
-         * @param {Object} [options]
-         * @param {number} [options.minLen=15] Minimum trimmed entry length to wrap
-         * @param {Function} [options.isSystemCard] Predicate `(card) => boolean` to skip system cards
-         * @returns {string}
-         */
-        wrapContextLore(contextText, cards, options = {}) {
-            const text = String(contextText ?? "");
-            if (!text || !Array.isArray(cards) || cards.length === 0) return text;
-
-            const minLen = Number.isInteger(options.minLen) ? options.minLen : 15;
-            const isSystemCard = typeof options.isSystemCard === "function"
-                ? options.isSystemCard
-                : (c) => !c || c.type === "SysConfig" || c.type === "SysTask" || c.isPinned === true;
-
-            const recentMatch = text.match(/(?:^|\n)[ \t]*Recent\s+Story\s*:/i);
-            const loreEnd = recentMatch ? recentMatch.index : text.length;
-            let loreSlice = text.slice(0, loreEnd);
-            const tailSlice = text.slice(loreEnd);
-
-            // Count trimmed entries so ambiguous identical entries are skipped
-            const entryCounts = new Map();
-            const candidates = [];
-            for (const c of cards) {
-                if (!c || isSystemCard(c)) continue;
-                const entry = String(c.entry || c.value || "").trim();
-                const title = String(c.title || "").trim();
-                if (!title || entry.length < minLen) continue;
-                if (this.isWrapped(entry, { type: c.type, title }, true)) continue;
-                if (entry.toLowerCase().startsWith(title.toLowerCase())) continue;
-                entryCounts.set(entry, (entryCounts.get(entry) || 0) + 1);
-                candidates.push({ card: c, entry, title });
-            }
-
-            for (const item of candidates) {
-                if (entryCounts.get(item.entry) !== 1) continue;
-                const idx = loreSlice.indexOf(item.entry);
-                if (idx === -1) continue;
-                const wrapped = this.wrap(item.entry, { type: item.card.type, title: item.title });
-                loreSlice = loreSlice.slice(0, idx) + wrapped + loreSlice.slice(idx + item.entry.length);
-            }
-
-            return loreSlice + tailSlice;
-        }
     }
 
     if (root && typeof root === "object") {

@@ -169,8 +169,36 @@ console.log("=================================================================="
     sandbox.globalThis = sandbox;
     vm.runInNewContext(code, sandbox);
     assert(sandbox.AIDMp && typeof sandbox.AIDMp.discoverRoster === "function");
+    assert(typeof sandbox.Container === "function");
     assert(sandbox.AIDStdio && typeof sandbox.AIDStdio.parseRedirections === "function");
-    console.log("   ✔ 6. library-aid-stdio.js UMD bundle exports AIDMp and AIDStdio cleanly");
+    assert(typeof sandbox.AIDStdio.wrapContextLore === "function");
+    console.log("   ✔ 6. library-aid-stdio.js UMD bundle exports AIDMp, Container, and AIDStdio cleanly");
+}
+
+// 7. Non-destructive AIDStdio.wrapContextLore (friend function composing Container)
+{
+    const cards = [
+        { type: "Bonds", title: "Elena", entry: "> Tie: Ally\n> Standing: Trusted" },
+        { type: "Person", title: "Marcus", entry: "{ Entity: Marcus\nA scarred captain.\n}" },
+        { type: "SysConfig", title: "System Modules", entry: "> Enable: true" },
+        { type: "lore", title: "DupA", entry: "Identical duplicate lore block." },
+        { type: "lore", title: "DupB", entry: "Identical duplicate lore block." }
+    ];
+    const ctx = [
+        "Named Entities (NER):",
+        "> Tie: Ally\n> Standing: Trusted",
+        "{ Entity: Marcus\nA scarred captain.\n}",
+        "Identical duplicate lore block.",
+        "",
+        "Recent Story:",
+        "Elena nods across the table."
+    ].join("\n");
+    const out = AIDStdio.wrapContextLore(ctx, cards, { style: "brace" });
+    assert(out.includes("{ Bonds: Elena\n> Tie: Ally\n> Standing: Trusted\n}"), "Expected Elena wrapped with Bonds type");
+    assert(!out.includes("{ Person: Marcus"), "Already containerized Marcus must not be double-wrapped");
+    assert(!out.includes("{ lore: DupA"), "Ambiguous duplicate entry must not be wrapped");
+    assert(out.endsWith("Recent Story:\nElena nods across the table."), "Recent Story must remain untouched");
+    console.log("   ✔ 7. AIDStdio.wrapContextLore (custom header, no double-wrap, duplicate guard) verified");
 }
 
 console.log("\n==================================================================");
