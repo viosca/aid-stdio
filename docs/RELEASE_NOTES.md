@@ -14,16 +14,11 @@ AID-Stdio v1.1.0 — Shared Unix-style FD 0–4 redirections, Story Card I/O (>c
 
 ## 2. Discord Announcement (< 2,000 chars)
 ```markdown
-🔌 **AID-Stdio v1.1.0 Released (MIT, Zero Dependencies)**
+🔌 **AID-Stdio v1.1.0 Released**
 
-**AID-Stdio** (`AIDStdio` + `AIDMp` + `Container`) is the shared I/O, Context Container, & Multiplayer library powering **AID-Modules (`v1.3.1`)**, **Entity Cards (`v3.2.0`)**, and **Inner Entity (`v3.2.1`)** — and it can also be bundled standalone into your own AI Dungeon scripts!
-
-**What It Provides:**
-• **Unix-Style `FD 0–4` Redirections:** `0>null`, `>toast`, `>toast(actor)`, `>llm`, `>-toast`, `>+action`, `2>null`, `2>&1`, `&>`, `>card("Title", field)` / `>>card(...)`, and `4>card(...)`.
-• **Multiplayer Roster & Targeted Toasts (`AIDMp`):** Discovers players/aliases/groups from `info.characters` + player Story Cards and emits `AidToastEntry[]` (`{ text, visibleTo }`) so commands default to the acting player.
-• **Safe Story Card Routing:** Protects `SysConfig`, `SysTask`, `Configure ...`, and `LSIv2` cards while preserving CSCP stamps.
-• **Generic `Container` & `AIDStdio.wrapContextLore`:** Brace (`{}`), bracket (`[]`), and XML (`<>`) context containerization with tagname-free / typeless support and duplicate-wrap guards.
-• **Cross-Slot or Standalone:** Drop `library-aid-stdio.js` into any Shared Library, or use the lightweight `state._aid_fd` bridge behind `AID-Modules`.
+**What's New (since v1.0.0):**
+• **Generic `Container` Module (`src/container.js`):** Brace (`{}`), bracket (`[]`), and XML (`<>`) context containerization with tagname-free / typeless support, idempotent wrapping, and safe unwrapping.
+• **`AIDStdio.wrapContextLore()`:** Cleanly wraps unwrapped foreign Story Card lore blocks in `onModelContext` under custom headers without double-wrapping.
 
 🔗 **GitHub (MIT, unminified):** <https://github.com/viosca/aid-stdio>
 ```
