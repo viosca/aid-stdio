@@ -1,11 +1,11 @@
 // ============================================================================
-// AID-Stdio Shared I/O & Multiplayer Library — Ver.1.0.0 (296bd84)
-// Built: 2026-12-26 03:49:17 UTC
+// AID-Stdio Shared I/O & Multiplayer Library — Ver.1.0.0 (dea7a23)
+// Built: 2026-12-27 09:13:21 UTC
 // Author: Randy Viosca (@Random_Variable on AI Dungeon) | License: MIT
 // ============================================================================
 var AID_STDIO_VERSION = "1.0.0";
-var AID_STDIO_GIT_HASH = "296bd84";
-var AID_STDIO_TIMESTAMP = "2026-12-26 03:49:17 UTC";
+var AID_STDIO_GIT_HASH = "dea7a23";
+var AID_STDIO_TIMESTAMP = "2026-12-27 09:13:21 UTC";
 
 /**
  * AID-MP — Multiplayer Roster Discovery & Target Resolution for AI Dungeon
@@ -412,7 +412,7 @@ var AID_STDIO_TIMESTAMP = "2026-12-26 03:49:17 UTC";
             }
             let out = raw.replace(openRx, "");
             if (close) {
-                const closeRx = new RegExp(`\\s*${escapeRegExp(close)}\\s*$`, "i");
+                const closeRx = new RegExp("\\s*" + escapeRegExp(close) + "\\s*" + "$", "i");
                 if (closeRx.test(raw)) {
                     out = out.replace(closeRx, "");
                 }

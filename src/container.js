@@ -182,7 +182,7 @@
             }
             let out = raw.replace(openRx, "");
             if (close) {
-                const closeRx = new RegExp(`\\s*${escapeRegExp(close)}\\s*$`, "i");
+                const closeRx = new RegExp("\\s*" + escapeRegExp(close) + "\\s*" + "$", "i");
                 if (closeRx.test(raw)) {
                     out = out.replace(closeRx, "");
                 }
