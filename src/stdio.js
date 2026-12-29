@@ -20,7 +20,7 @@
 
     const DLL_START = "\u200D\uFE00\u200D";
     const STAMP_START = "\u200D\u200C\u200D";
-    const SYSTEM_CARD_TYPES = new Set(["sysconfig", "systask", "sysdata"]);
+    const SYSTEM_CARD_TYPES = new Set(["sysconfig", "systask", "sysdata", "sysdict"]);
     const RESERVED_SYSTEM_TITLES = new Set([
         "shared library",
         "input modifier",
@@ -34,7 +34,7 @@
         "debug data",
         "edit to enable auto-cards"
     ]);
-    const SYSTEM_TITLE_RX = /^(?:configure\s+.+|system\s+modules.*|auto-?cards.*|entity\s+cards.*|inner\s+entity.*|inner\s+self.*|.+\s+(?:settings|diagnostics|record\s+data)|.+\s+task(?:\s*[—–-]*\s*\(do not edit\)|\s+—\s+do\s+not\s+edit))$/i;
+    const SYSTEM_TITLE_RX = /^(?:configure\s+.+|system\s+modules.*|auto-?cards.*|entity\s+cards.*|inner\s+entity.*|inner\s+self.*|loca-?lola.*|localized\s+languages.*|.+\s+(?:settings|diagnostics|record\s+data)|.+\s+task(?:\s*[—–-]*\s*\(do not edit\)|\s+—\s+do\s+not\s+edit)|.+\s+directive\s+—\s+do\s+not\s+edit)$/i;
     const SYSTEM_KEYS_RX = /do_not_edit|do not edit|\{[a-z0-9_-]+:task\}/i;
 
     function cleanPlayerName(name) {
@@ -1008,7 +1008,7 @@
         const minLen = Number.isInteger(options.minLen) ? options.minLen : 15;
         const isSystemCard = typeof options.isSystemCard === "function"
             ? options.isSystemCard
-            : (c) => !c || c.type === "SysConfig" || c.type === "SysTask" || c.isPinned === true;
+            : (c) => !c || c.type === "SysConfig" || c.type === "SysTask" || c.type === "SysDict" || c.isPinned === true;
 
         const recentMatch = text.match(/(?:^|\n)[ \t]*Recent\s+Story\s*:/i);
         const loreEnd = recentMatch ? recentMatch.index : text.length;

@@ -5,7 +5,7 @@
   "main": "src/stdio.js",
   "scripts": {
     "build": "node scripts/build.js",
-    "test": "node scripts/build.js && node test/test_aid_mp.js && node test/test_aid_stdio.js && node test/test_container.js"
+    "test": "node scripts/build.js && node test/test_aid_mp.js && node test/test_aid_stdio.js && node test/test_container.js && node test/test_aid_dict.js"
   },
   "keywords": [
     "ai-dungeon",
