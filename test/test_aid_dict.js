@@ -125,4 +125,92 @@ test("AIDStdio writeStoryCardTarget blocks writes to SysDict cards", () => {
     assert.strictEqual(cards[0].entry, "");
 });
 
+test("per-section [lang] tags isolate languages and switch cleanly without stale cache", () => {
+    const cards = [
+        {
+            type: "SysDict",
+            title: "Dict: Romance Languages",
+            keys: "",
+            entry: "id: locale-group-romance\nlang: es,fr,gl\npriority: 15\nmode: merge",
+            description: [
+                "ec.minor_words [es]:",
+                "  + de",
+                "  + la",
+                "ec.minor_words [fr]:",
+                "  + du",
+                "  + le",
+                "ec.minor_words [es, gl]:",
+                "  + dos",
+                "ec.minor_words [*]:",
+                "  + universal",
+                "ie.filler_inputs [fr]:",
+                "  + oui"
+            ].join("\n")
+        }
+    ];
+
+    AIDDict.setActiveLang("es");
+    let words = AIDDict.getSet("ec.minor_words", { storyCards: cards });
+    assert(words.has("de") && words.has("la") && words.has("dos") && words.has("universal"));
+    assert(!words.has("du") && !words.has("le"));
+    const esPacks = AIDDict.listPacks({ storyCards: cards }).find(p => p.id === "locale-group-romance");
+    assert(esPacks && esPacks.namespaces.includes("ec.minor_words"));
+    assert(!esPacks.namespaces.includes("ie.filler_inputs"));
+
+    AIDDict.setActiveLang("fr");
+    words = AIDDict.getSet("ec.minor_words", { storyCards: cards });
+    assert(words.has("du") && words.has("le") && words.has("universal"));
+    assert(!words.has("de") && !words.has("dos"));
+    const frPacks = AIDDict.listPacks({ storyCards: cards }).find(p => p.id === "locale-group-romance");
+    assert(frPacks && frPacks.namespaces.includes("ie.filler_inputs"));
+
+    AIDDict.setActiveLang("gl");
+    words = AIDDict.getSet("ec.minor_words", { storyCards: cards });
+    assert(words.has("dos") && words.has("universal"));
+    assert(!words.has("de") && !words.has("du"));
+
+    AIDDict.setActiveLang("de");
+    const dePacks = AIDDict.listPacks({ storyCards: cards }).find(p => p.id === "locale-group-romance");
+    assert.strictEqual(dePacks, undefined);
+});
+
+test("detectCSCPActiveLang reads Language Code from Loca-LoLa SysConfig for conlangs", () => {
+    const cards = [
+        {
+            type: "SysConfig",
+            title: "Loca-LoLa [ON]",
+            keys: "",
+            entry: "> Active Language: High Elvish\n> Language Code: x-elvish",
+            description: ""
+        }
+    ];
+    assert.strictEqual(AIDDict.getActiveLang({ storyCards: cards }), "x-elvish");
+});
+
+test("unquoteValue unescapes \\n and parseSubsetYamlBody supports block scalar key: |", () => {
+    const cards = [
+        {
+            type: "SysDict",
+            title: "Dict: Help Pack",
+            keys: "",
+            entry: "id: help-test\nlang: es\npriority: 20",
+            description: [
+                "am.ui [es]:",
+                "  boot: \"Línea 1\\nLínea 2\"",
+                "  help: |",
+                "    Ayuda línea 1",
+                "      indentado",
+                "",
+                "    Ayuda línea 4",
+                "  after: listo"
+            ].join("\n")
+        }
+    ];
+    AIDDict.setActiveLang("es");
+    const m = AIDDict.getMap("am.ui", { storyCards: cards, lowercase: false });
+    assert.strictEqual(m.boot, "Línea 1\nLínea 2");
+    assert.strictEqual(m.help, "Ayuda línea 1\n  indentado\n\nAyuda línea 4");
+    assert.strictEqual(m.after, "listo");
+});
+
 console.log(`test_aid_dict.js: ${passed} passed`);
