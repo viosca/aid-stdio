@@ -13,6 +13,13 @@ Shared Unix-style `FD 0–4` I/O redirection, Story Card target routing (`>card(
   - `discoverRoster({ info, storyCards })`
   - `resolveToastTargets(rawTargets, roster, actor)`
   - `isPlayerCharacter(name, roster)`
+- `src/container.js` (`Container`):
+  - Generic delimiter wrapping (`{}`, `[]`, `<>`, custom) + `wrapContextLore`
+- `src/aid-dict.js` (`AIDDict`):
+  - Modular Dictionary Pack registry & lazy per-namespace resolver (`getList`, `getSet`, `getMap`, `has`, `getRegex`, `setActiveLang`, `getActiveLang`, `listPacks`, `explain`)
+  - Canonical `common.*` baseline (`common.venues`, `common.honorifics`, `common.abbreviations`, `common.ooc_markers`, `common.pe_headings`, `common.non_person_types`, `common.reserved_cards`)
+  - Strict subset-YAML (`+` / `-` / `k: v`) and JSON opt-in parser for plaintext `type: "SysDict"` Story Cards (`keys: ""` = zero LLM leakage)
+  - Starter templates in [examples/dict-packs/](examples/dict-packs/) (`genre-fantasy.md`, `genre-modern.md`, `genre-scifi.md`, `locale-es.md`, `locale-de.md`)
 - `src/stdio.js` (`AIDStdio`):
   - `unwrapCommandInputWithActor(rawInput, roster)` / `unwrapCommandInput(rawInput)`
   - `parseRedirections(rawInput)` (`FD 0–4`, `&>`, `>&N`, `>toast(...)`, `>storycard(...)` / `>card(...)`, fail-closed errors)
