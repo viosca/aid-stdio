@@ -164,4 +164,9 @@ ie.scene_hearsay_terms:
   + contó
   + menciona
   + mencionó
+
+ie.scene_negated_phrases:
+  + no está aquí
+  + no está presente
+  + no estaba aquí
 ```

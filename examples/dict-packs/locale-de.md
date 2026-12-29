@@ -167,4 +167,9 @@ ie.scene_hearsay_terms:
   + bericht
   + erzählt
   + erwähnte
+
+ie.scene_negated_phrases:
+  + ist nicht hier
+  + ist nicht da
+  + war nicht hier
 ```
