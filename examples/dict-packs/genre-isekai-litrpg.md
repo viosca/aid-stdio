@@ -72,4 +72,12 @@ ec.type_aliases:
   clan: Organization
   dungeon: Location
   floor: Location
+
+ie.frames:
+  system: "life as mechanics: bottlenecks, buffs, debuffs, cooldowns, scaling, and win conditions"
+  raid: "teamwork as boss fight: roles, positioning, wipe risks, phase shifts, and timing"
+  craft: "mastery as progression: mats, recipes, failure rates, upgrades, and synergy"
+  aggro: "social risk as threat: who draws fire, stealth, kiting, taunts, and peel"
+  economy: "opportunity as loot loop: drop rates, arbitrage, hoarding, sinks, and scarcity"
+  boss: "major threats as encounters: telegraphs, weak points, enrage timers, and preparation"
 ```

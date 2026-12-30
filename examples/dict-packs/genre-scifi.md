@@ -43,4 +43,12 @@ ec.type_aliases:
   syndicate: Organization
   sector: Location
   ship: Thing
+
+ie.frames:
+  signal: "communication as transmission: noise, bandwidth, interference, latency, and dead air"
+  machinery: "stress and systems as engineering: load, friction, feedback loops, and tolerances"
+  orbit: "relationships as astrogation: gravity wells, drift, trajectories, and escape velocity"
+  telemetry: "people as readouts: anomalies, baselines, blind spots, and drift thresholds"
+  firewall: "trust as security: access tiers, exploits, containment, and zero-day breaches"
+  ecosystem: "factions as closed habitats: carrying capacity, leaks, symbiosis, and collapse"
 ```

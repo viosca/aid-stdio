@@ -62,4 +62,12 @@ ec.type_aliases:
   case: Event
   incident: Event
   crime scene: Location
+
+ie.frames:
+  decay: "secrets and guilt as ruin: stains, rust, mold, damp, and creeping rot"
+  labyrinth: "confusion as trapped space: dead ends, echoes, shifting walls, and threads"
+  casefile: "people as evidence: motives, alibis, loose ends, red herrings, and cold trails"
+  shadow: "motives as darkness: blind spots, silhouettes, corners, and things half-seen"
+  parasite: "dependence as feeding: hosts, leeches, compulsion, and slow hollowing"
+  undertow: "fate as dark water: quiet pull, drowning, surface calm, and dragged weight"
 ```

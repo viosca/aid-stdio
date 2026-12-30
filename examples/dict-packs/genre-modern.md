@@ -42,4 +42,12 @@ ec.type_aliases:
   corp: Organization
   agency: Organization
   precinct: Location
+
+ie.frames:
+  market: "choices as valuation: leverage, upside, sunk cost, buyouts, and volatility"
+  network: "influence as connection: nodes, reach, signal, bottlenecks, and gatekeepers"
+  litigation: "conflict as courtroom: burdens of proof, objections, precedent, and settlement"
+  traffic: "daily pressure as flow: bottlenecks, blind spots, green lights, and gridlock"
+  headline: "reputation as press: optics, framing, leaks, spin, and buried stories"
+  contract: "trust as fine print: clauses, loopholes, deliverables, and breach"
 ```

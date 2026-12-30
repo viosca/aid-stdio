@@ -42,4 +42,12 @@ ec.type_aliases:
   coven: Organization
   order: Organization
   realm: Location
+
+ie.frames:
+  alchemy: "change and character as transmutation: dross, crucibles, catalysts, and volatility"
+  covenant: "loyalty as sacred pact: vows, bindings, blood-price, heresy, and grace"
+  loom: "fate and intrigue as weaving: threads, knots, tension, fraying, and pattern"
+  forge: "hardship as smithing: heat, hammer blows, tempering, slag, and keen edge"
+  omen: "events as portent: signs, echoes, thresholds, thinning veils, and reckoning"
+  wilds: "survival as untamed land: territory, winter stores, trails, and pack order"
 ```

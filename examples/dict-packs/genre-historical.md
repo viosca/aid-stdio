@@ -62,4 +62,12 @@ ec.type_aliases:
   regiment: Organization
   parish: Location
   province: Location
+
+ie.frames:
+  anatomy: "unrest and illness as the body: symptoms, fevers, pulse, scars, and remedies"
+  seamanship: "risk and command as sailing: tides, ballast, shoals, rigging, and harbor"
+  court: "ambition as etiquette: rank, precedent, petitions, favor, and quiet exile"
+  forge: "discipline as smithing: tempering, hammer blows, fractures, slag, and edge"
+  lineage: "duty as inheritance: bloodlines, heirlooms, tarnished names, and legacy"
+  harvest: "effort as stewardship: sowing, blight, lean winters, tithes, and granaries"
 ```

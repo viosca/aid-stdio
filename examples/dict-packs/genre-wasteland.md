@@ -54,4 +54,12 @@ ec.type_aliases:
   faction: Organization
   enclave: Location
   wastes: Location
+
+ie.frames:
+  scavenge: "value as survival math: salvage, rations, spare parts, burn rate, and dead weight"
+  frontier: "safety as perimeter: watchfires, dry wells, trespass, sightlines, and territory"
+  rust: "institutions and trust as salvage: corrosion, patched seams, brittle metal, and failure"
+  water: "power as scarcity: springs, rationing, hoarding, contamination, and thirst"
+  caravan: "alliances as road crews: shared load, stragglers, scouts, and who pulls weight"
+  bunker: "paranoia as fortification: seals, air supply, rations, and opening the hatch"
 ```
