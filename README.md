@@ -17,9 +17,10 @@ Shared Unix-style `FD 0–4` I/O redirection, Story Card target routing (`>card(
   - Generic delimiter wrapping (`{}`, `[]`, `<>`, custom) + `wrapContextLore`
 - `src/aid-dict.js` (`AIDDict`):
   - Modular Dictionary Pack registry & lazy per-namespace resolver (`getList`, `getSet`, `getMap`, `has`, `getRegex`, `setActiveLang`, `getActiveLang`, `listPacks`, `explain`)
+  - Shared `SysDict` Story Card lifecycle helpers (`findPackCard`, `seedPacks`, `setPackEnabled`, `resetPack`, `getCatalogStatus`) used by `Inner-Entity`, `Loca-LoLa`, and `Entity-Tune`
   - Canonical `common.*` baseline (`common.venues`, `common.honorifics`, `common.abbreviations`, `common.ooc_markers`, `common.pe_headings`, `common.non_person_types`, `common.reserved_cards`)
   - Strict subset-YAML (`+` / `-` / `k: v`, per-section `[lang]` tags, `key: |` block scalars) and JSON opt-in parser for plaintext `type: "SysDict"` Story Cards (`keys: ""` = zero LLM leakage)
-  - Starter templates in [examples/dict-packs/](examples/dict-packs/) (`frames-core.md`, `frames-medical.md`, `genre-fantasy.md`, `genre-modern.md`, `genre-scifi.md`, `genre-isekai-litrpg.md`, `genre-historical.md`, `genre-horror-noir.md`, `genre-wasteland.md`, `locale-es.md`, `locale-de.md`)
+  - Starter templates & quick-reference index in [examples/dict-packs/README.md](examples/dict-packs/README.md) (`frames-core.md`, `frames-medical.md`, `genre-fantasy.md`, `genre-modern.md`, `genre-scifi.md`, `genre-isekai-litrpg.md`, `genre-historical.md`, `genre-horror-noir.md`, `genre-wasteland.md`, `locale-es.md`, `locale-de.md`)
   - Cognitive metaphor & sensory namespaces (`ie.frames`, `ie.senses`) consumed by `Inner-Entity` when framing is enabled
 - `src/stdio.js` (`AIDStdio`):
   - `unwrapCommandInputWithActor(rawInput, roster)` / `unwrapCommandInput(rawInput)`
