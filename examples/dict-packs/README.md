@@ -6,25 +6,15 @@ Copy any starter pack into an AI Dungeon Story Card with **Type:** `SysDict` and
 
 ## Pack Index
 
+This folder holds the shared `SysDict` authoring guide, core framing template, and standalone locale examples. Built-in ecosystem packs live in their owning repos:
+- **14 Genre & Cross-Genre Overlay Packs** (7 genres + 7 overlays) → [`Entity-Tune/src/dict-packs/`](https://github.com/viosca/Entity-Tune/tree/main/src/dict-packs)
+- **5 Regional Locale Packs** (`ec.ui` / `ie.ui` / `am.ui` / `common.honorifics` for 14+ languages) → [`Loca-LoLa/src/dict-packs/`](https://github.com/viosca/Loca-LoLa/tree/main/src/dict-packs)
+
 | File | Category | `lang` | `priority` | Purpose |
 | --- | --- | --- | --- | --- |
 | [`frames-core.md`](frames-core.md) | Core Framing | `*` | `40` | 8 embodied senses + 23 universal Lakoff/Turner metaphor frames (auto-seeded by `Inner-Entity`) |
-| [`frames-medical.md`](frames-medical.md) | Framing Overlay | `*` | `50` | Medical/healer venues + 6 anatomical/triage/contagion frames |
-| [`frames-maritime.md`](frames-maritime.md) | Framing Overlay | `*` | `50` | Nautical venues, ranks, fleet/vessel aliases, 6 voyage/storm frames |
-| [`frames-espionage.md`](frames-espionage.md) | Framing Overlay | `*` | `50` | Covert venues, operative ranks, cell/dossier aliases, 6 cipher/cover frames |
-| [`frames-courtroom.md`](frames-courtroom.md) | Framing Overlay | `*` | `50` | Legal venues, court titles, trial/statute aliases, 6 precedent/verdict frames |
-| [`frames-occult.md`](frames-occult.md) | Framing Overlay | `*` | `50` | Ritual venues, mystic titles, coven/relic aliases, 6 veil/sigil frames |
-| [`frames-academia.md`](frames-academia.md) | Framing Overlay | `*` | `50` | Scholarly venues, academic titles, thesis/faculty aliases, 6 canon/hypothesis frames |
-| [`frames-culinary.md`](frames-culinary.md) | Framing Overlay | `*` | `50` | Kitchen/hearth venues, craft titles, feast/recipe aliases, 6 simmer/ferment frames |
-| [`genre-fantasy.md`](genre-fantasy.md) | Genre | `*` | `50` | Fantasy venues, banned species/terms, type aliases, 6 frames |
-| [`genre-historical.md`](genre-historical.md) | Genre | `*` | `50` | Period drama venues, honorifics, banned nouns, aliases, 6 frames |
-| [`genre-horror-noir.md`](genre-horror-noir.md) | Genre | `*` | `50` | Horror/mystery/noir venues, honorifics, banned nouns, aliases, 6 frames |
-| [`genre-isekai-litrpg.md`](genre-isekai-litrpg.md) | Genre | `*` | `50` | LitRPG venues, multi-lang UI bans (`en`/`ja`/`es`), aliases, 6 frames |
-| [`genre-modern.md`](genre-modern.md) | Genre | `*` | `50` | Modern/urban venues, banned tech nouns, aliases, 6 frames |
-| [`genre-scifi.md`](genre-scifi.md) | Genre | `*` | `50` | Sci-fi venues, banned sci-fi nouns (unbans earth/moon/sun), aliases, 6 frames |
-| [`genre-wasteland.md`](genre-wasteland.md) | Genre | `*` | `50` | Post-apocalyptic venues, banned survival nouns, aliases, 6 frames |
-| [`locale-es.md`](locale-es.md) | Locale Template | `es` | `20` | Spanish honorifics, abbreviations, venues, bans, and IE scene rules |
-| [`locale-de.md`](locale-de.md) | Locale Template | `de` | `20` | German honorifics, abbreviations, venues, bans, and IE scene rules |
+| [`locale-es.md`](locale-es.md) | Locale Template | `es` | `20` | Spanish honorifics, abbreviations, venues, bans, IE scene rules, and `ec.ui`/`ie.ui`/`am.ui` examples |
+| [`locale-de.md`](locale-de.md) | Locale Template | `de` | `20` | German honorifics, abbreviations, venues, bans, IE scene rules, and `ec.ui`/`ie.ui`/`am.ui` examples |
 
 ## Story Card Fields (`SysDict`)
 
