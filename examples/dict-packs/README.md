@@ -130,6 +130,7 @@ ie.frames:
   compass: "trust as navigation: bearings, false north, charted lanes, and dead reckoning"
 
 # Optional custom UI / toast override (any omitted key falls back to English)
+# See "UI & Toast Key Reference" below for all supported keys & placeholders.
 # ec.ui:
 #   gen_done: "Logged \"{title}\"{type} (100%) in the ship's manifest."
 ```
@@ -146,3 +147,58 @@ ie.frames:
   - `20–30`: single-language locale tweaks or custom `lola.language` conlangs.
   - `50`: community genre/overlay packs matching the built-in pack tier.
   - `60+`: scenario-specific or personal overrides meant to win over built-in packs.
+
+---
+
+## UI & Toast Key Reference
+
+Any omitted key falls back cleanly to English. Multi-line `help` overrides support YAML block scalars (`help: |`). Diagnostic commands (`-i`, `-v`, error traces) intentionally remain in English for consistent bug reports.
+
+### `ec.ui` (`Entity-Cards`)
+
+| Key | Placeholders | Default (English) |
+| --- | --- | --- |
+| `boot_loaded` | `{version}`, `{git}` | `[Entity-Cards] Ver.{version} ({git}) loaded` |
+| `gen_done` | `{title}`, `{type}` | `Generated "{title}"{type} (100%): Card added to Story Cards!` |
+| `gen_done_generic` | *(none)* | `Generated Story Card (100%)!` |
+| `comp_done` | `{title}` | `Compressed memories for "{title}" (100%)!` |
+| `comp_done_generic` | *(none)* | `Compressed card memories (100%)!` |
+| `ready_next` | `{done}` | `[Entity-Cards] {done} Ready for your next action.` |
+| `inline_next` | `{done}` | `>>> {done} You may now take your next action (Do, Say, Story). <<<` |
+| `generating_prefix` | `{title}`, `{type}` | `Generating "{title}"{type}: ` |
+| `compressing_prefix` | `{title}`, `{type}` | `Compressing "{title}"{type}: ` |
+| `progress_toast` | `{prefix}`, `{percent}` | `[Entity-Cards] {prefix}Progress: {percent}% (Click Continue)` |
+| `progress_inline` | `{prefix}`, `{percent}` | `>>> {prefix}please select "continue" ({percent}%) <<<` |
+| `cmd_trigger_set` | `{trigger}` | `Card creation trigger set to: {trigger}` |
+| `cmd_card_lang_set` | `{lang}` | `Card value language set to: {lang}` |
+| `cmd_mode_set` | `{mode}` | `Switched to {mode}` |
+| `cmd_preset_set` | `{preset}` | `Set to {preset}` |
+| `cmd_abort_done` | `{title}` | `Card generation for "{title}" was aborted.` |
+| `cmd_abort_idle` | *(none)* | `No card generation or compression is currently in progress.` |
+| `help` | *(none)* | Built-in `/ec -h` help text *(supports `help: \|`)* |
+
+### `ie.ui` (`Inner-Entity`)
+
+| Key | Placeholders | Default (English) |
+| --- | --- | --- |
+| `boot_loaded` | `{version}`, `{git}` | `[Inner-Entity] {version} ({git}) loaded` |
+| `op_thought` | *(none)* | `THOUGHT` *(dynamic `op_<op>` lookup)* |
+| `op_memory` | *(none)* | `MEMORY` |
+| `op_goal` | *(none)* | `GOAL` |
+| `op_rename` | *(none)* | `RENAME` |
+| `op_forget` | *(none)* | `FORGET` |
+| `help` | *(none)* | Built-in `/ie -h` help text *(supports `help: \|`)* |
+
+### `am.ui` (`AID-Modules`)
+
+| Key | Placeholders | Default (English) |
+| --- | --- | --- |
+| `boot_loaded` | `{version}`, `{git}` | `aid-modules v{version}{git} loaded` |
+| `help` | *(none)* | Built-in `/aid-modules -h` help text *(supports `help: \|`)* |
+
+### `lola.ui` (`Loca-LoLa`) & `et.ui` (`Entity-Tune`)
+
+| Namespace | Key | Default |
+| --- | --- | --- |
+| `lola.ui` | `help` | Built-in `/lola -h` help text *(supports `help: \|`)* |
+| `et.ui` | `help` | Built-in `/et -h` help text *(supports `help: \|`)* |
