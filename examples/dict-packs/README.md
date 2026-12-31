@@ -9,7 +9,13 @@ Copy any starter pack into an AI Dungeon Story Card with **Type:** `SysDict` and
 | File | Category | `lang` | `priority` | Purpose |
 | --- | --- | --- | --- | --- |
 | [`frames-core.md`](frames-core.md) | Core Framing | `*` | `40` | 8 embodied senses + 23 universal Lakoff/Turner metaphor frames (auto-seeded by `Inner-Entity`) |
-| [`frames-medical.md`](frames-medical.md) | Framing Pack | `*` | `50` | Medical/healer venues + 6 anatomical/triage/contagion frames |
+| [`frames-medical.md`](frames-medical.md) | Framing Overlay | `*` | `50` | Medical/healer venues + 6 anatomical/triage/contagion frames |
+| [`frames-maritime.md`](frames-maritime.md) | Framing Overlay | `*` | `50` | Nautical venues, ranks, fleet/vessel aliases, 6 voyage/storm frames |
+| [`frames-espionage.md`](frames-espionage.md) | Framing Overlay | `*` | `50` | Covert venues, operative ranks, cell/dossier aliases, 6 cipher/cover frames |
+| [`frames-courtroom.md`](frames-courtroom.md) | Framing Overlay | `*` | `50` | Legal venues, court titles, trial/statute aliases, 6 precedent/verdict frames |
+| [`frames-occult.md`](frames-occult.md) | Framing Overlay | `*` | `50` | Ritual venues, mystic titles, coven/relic aliases, 6 veil/sigil frames |
+| [`frames-academia.md`](frames-academia.md) | Framing Overlay | `*` | `50` | Scholarly venues, academic titles, thesis/faculty aliases, 6 canon/hypothesis frames |
+| [`frames-culinary.md`](frames-culinary.md) | Framing Overlay | `*` | `50` | Kitchen/hearth venues, craft titles, feast/recipe aliases, 6 simmer/ferment frames |
 | [`genre-fantasy.md`](genre-fantasy.md) | Genre | `*` | `50` | Fantasy venues, banned species/terms, type aliases, 6 frames |
 | [`genre-historical.md`](genre-historical.md) | Genre | `*` | `50` | Period drama venues, honorifics, banned nouns, aliases, 6 frames |
 | [`genre-horror-noir.md`](genre-horror-noir.md) | Genre | `*` | `50` | Horror/mystery/noir venues, honorifics, banned nouns, aliases, 6 frames |
