@@ -68,3 +68,81 @@ Copy any starter pack into an AI Dungeon Story Card with **Type:** `SysDict` and
 | `ie.ui` | map | IE | Localized boot toast, brain-operation labels (`op_thought`, `op_memory`, etc.), and optional `help: \|` text |
 | `am.ui` | map | AM | Localized boot toast and optional `help: \|` text |
 | `lola.language` | map | LL | Custom/fictional language registration (emits `> Language Code: x-*`) |
+
+---
+
+## Create & Install Your Own Freestanding Pack
+
+Any creator or player can author a custom `SysDict` pack — **no script edits or `Entity-Tune` registration required**. Freestanding packs work automatically with `Entity-Cards`, `Inner-Entity`, `Loca-LoLa`, and `AID-Modules`, and automatically appear under **`Other SysDict cards`** in `/et list` when `Entity-Tune` is loaded.
+
+### 1. Create the Story Card in AI Dungeon
+- **Title:** `Dict Pack: <your-id> [ON]` *(change `[ON]` to `[OFF]` anytime to disable without deleting)*
+- **Type:** `SysDict` *(protects the card from accidental edits/writes and keeps it hidden from the LLM)*
+- **Keys (Triggers):** *(leave completely empty — **0 prompt token leakage**)*
+
+### 2. Paste This Starter Template
+
+**Entry:**
+```text
+# Change [ON] to [OFF] in the Title to pause this pack without deleting it.
+id: my-world
+version: 1.0.0
+# lang: "*" = always active; ISO code (e.g., es, de, ja, x-elvish) = active only for that language
+lang: *
+# priority: 20-30 locale tweaks | 50 genre parity | 60+ override built-in packs
+priority: 60
+# mode: merge (default — combines with lower-priority packs) | replace (overwrites whole sections)
+mode: merge
+```
+
+**Description:**
+```yaml
+# Remove any section you do not need. Lines starting with "#" are ignored.
+
+# Location nouns for Entity-Cards & Inner-Entity place detection
+common.venues:
+  + skyship
+  + cloudport
+  - office
+
+# Role/rank titles stripped during character name detection
+common.honorifics:
+  + captain
+  + navigator
+
+# Nouns blocked from spawning stray Story Cards (never blocks / commands)
+ec.banned_entities:
+  + aether
+  - dragon
+
+# Optional language-scoped section (only active when story language is Spanish)
+ec.banned_entities [es]:
+  + éter
+
+# Map setting nouns to canonical Entity-Cards types (Organization, Location, Event, Thing)
+ec.type_aliases:
+  armada: Organization
+  airship: Thing
+
+# Custom Lakoff/Turner metaphor frames for Inner-Entity (referenced in character Notes: "frames:")
+ie.frames:
+  horizon: "ambition as sky travel: altitude, headwinds, ballast, drift, and cloudbanks"
+  compass: "trust as navigation: bearings, false north, charted lanes, and dead reckoning"
+
+# Optional custom UI / toast override (any omitted key falls back to English)
+# ec.ui:
+#   gen_done: "Logged \"{title}\"{type} (100%) in the ship's manifest."
+```
+
+### 3. Verify & Share
+- **Verify with `Entity-Tune` (if installed):**
+  - Run `/et list` — your card should appear under `Other SysDict cards: my-world [ON]`.
+  - Run `/et explain aether` (or any term you added/removed) — confirms `ACTIVE [+my-world]` or `removed [-my-world]` and shows priority resolution order.
+- **Verify without `Entity-Tune`:**
+  - Any `Entity-Cards` / `Inner-Entity` turn reads `SysDict` cards directly via `AIDDict` (check `/ec -i` or `/ie -i` if needed).
+- **Sharing with scenario players:**
+  - Include the `SysDict` card directly in your published **scenario's Story Cards** — players get your custom rules automatically on Turn 1 with zero setup!
+- **Choosing `priority`:**
+  - `20–30`: single-language locale tweaks or custom `lola.language` conlangs.
+  - `50`: community genre/overlay packs matching the built-in pack tier.
+  - `60+`: scenario-specific or personal overrides meant to win over built-in packs.
