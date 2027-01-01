@@ -297,4 +297,41 @@ test("SysDict lifecycle helpers: findPackCard, seedPacks, setPackEnabled, resetP
     assert(AIDDict.has("common.venues", "starport", { storyCards: cards }));
 });
 
+test("setPackEnabled missing pack returns found:false & mode:replace overrides lower priority", () => {
+    const cards = [
+        {
+            type: "SysDict",
+            title: "Dict Pack: base [ON]",
+            keys: "",
+            entry: "id: base\nlang: *\npriority: 20\nmode: merge",
+            description: "ec.banned_entities:\n  + goblin\n  + mana"
+        },
+        {
+            type: "SysDict",
+            title: "Dict Pack: override [ON]",
+            keys: "",
+            entry: "id: override\nlang: *\npriority: 60\nmode: replace",
+            description: "ec.banned_entities:\n  + laser"
+        },
+        {
+            type: "SysDict",
+            title: "Dict Pack: spanish-only [ON]",
+            keys: "",
+            entry: "id: spanish-only\nlang: es\npriority: 70\nmode: merge",
+            description: "common.honorifics:\n  + don\n  + doña"
+        }
+    ];
+    const miss = AIDDict.setPackEnabled(cards, "nonexistent-pack", false);
+    assert.deepStrictEqual({ found: miss.found, changed: miss.changed }, { found: false, changed: false });
+
+    AIDDict.setActiveLang("en");
+    assert(AIDDict.has("ec.banned_entities", "laser", { storyCards: cards }));
+    assert(!AIDDict.has("ec.banned_entities", "goblin", { storyCards: cards }), "mode:replace must discard lower-priority list entries");
+    assert(!AIDDict.has("common.honorifics", "don", { storyCards: cards }), "lang:es pack must be inactive when lang=en");
+
+    AIDDict.setActiveLang("es");
+    assert(AIDDict.has("common.honorifics", "don", { storyCards: cards }), "lang:es pack must activate when lang=es");
+    AIDDict.setActiveLang("en");
+});
+
 console.log(`test_aid_dict.js: ${passed} passed`);
