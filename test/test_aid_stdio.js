@@ -201,6 +201,22 @@ console.log("=================================================================="
     console.log("   ✔ 7. AIDStdio.wrapContextLore (custom header, no double-wrap, duplicate guard) verified");
 }
 
+// 8. Multi-module input cascade: subsequent module's beginModuleInput must NOT clobber earlier module's st._aid_fd
+{
+    const env = { state: {}, info: { actionCount: 12 }, storyCards: [] };
+    const ctx1 = AIDStdio.beginModuleInput("entity-tune", "/et list", env);
+    AIDStdio.commitModuleCommand("entity-tune", ctx1, { env, rawInput: "/et list", stdout: "/ET packs: ..." });
+    assert(env.state._aid_fd && env.state._aid_fd.ownerMod === "entity-tune", "Expected entity-tune to claim _aid_fd");
+    // Second module runs beginModuleInput in the same input hook on the same turn
+    AIDStdio.beginModuleInput("loca-lola", "/et list", env);
+    assert(env.state._aid_fd && env.state._aid_fd.ownerMod === "entity-tune", "Second module must NOT wipe earlier module's _aid_fd");
+    const flushedCtx = AIDStdio.flushModuleContext("entity-tune", "ctx", false, env);
+    assert.strictEqual(flushedCtx[0], "ctx", "Expected context text preserved when not >llm");
+    const flushedOut = AIDStdio.flushModuleOutput("entity-tune", "LLM output", env);
+    assert(flushedOut.handled && flushedOut.text.includes("/ET packs: ..."), "Expected entity-tune output to flush");
+    console.log("   ✔ 8. Multi-module input cascade preserves earlier module's _aid_fd");
+}
+
 console.log("\n==================================================================");
 console.log("  🎉 ALL AID-STDIO TESTS PASSED (100% SUCCESS)");
 console.log("==================================================================");
