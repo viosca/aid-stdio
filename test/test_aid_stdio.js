@@ -250,6 +250,44 @@ console.log("=================================================================="
     console.log("   ✔ 9. _aid_fd boundary cases (stale turn cleanup, same-module retry, >llm + 4>card lifecycle) verified");
 }
 
+// 10. AIDStdio.alias (canonical command + runtime alias validation, collision check, matcher & reset)
+{
+    const env = {
+        state: {
+            _aid_modules: {
+                "entity-cards": { prefix: "/entity-cards", aliases: ["/ec", "/ac"] }
+            }
+        }
+    };
+    const A = AIDStdio.alias;
+    assert(A && typeof A.applyAliasCommand === "function", "Expected AIDStdio.alias exported");
+    assert.deepStrictEqual(A.getActiveAliases("inner-entity", "/inner-entity", ["/ie", "/is"], env), ["/ie", "/is"]);
+
+    const show = A.applyAliasCommand({ modId: "inner-entity", tag: "IE", canonicalPrefix: "/inner-entity", defaultAliases: ["/ie", "/is"], rawAlias: "", env });
+    assert(show.includes("Canonical: /inner-entity") && show.includes("/ie, /is"), `Unexpected show: ${show}`);
+
+    const col = A.applyAliasCommand({ modId: "inner-entity", tag: "IE", canonicalPrefix: "/inner-entity", defaultAliases: ["/ie", "/is"], rawAlias: "ec", env });
+    assert(col.includes('already claimed by "entity-cards"'), `Expected collision error: ${col}`);
+
+    const bad = A.applyAliasCommand({ modId: "inner-entity", tag: "IE", canonicalPrefix: "/inner-entity", defaultAliases: ["/ie", "/is"], rawAlias: "1bad", env });
+    assert(bad.includes("Invalid alias"), `Expected invalid error: ${bad}`);
+
+    const same = A.applyAliasCommand({ modId: "inner-entity", tag: "IE", canonicalPrefix: "/inner-entity", defaultAliases: ["/ie", "/is"], rawAlias: "inner-entity", env });
+    assert(same.includes("already the canonical command"), `Expected canonical error: ${same}`);
+
+    let synced = null;
+    const ok = A.applyAliasCommand({ modId: "inner-entity", tag: "IE", canonicalPrefix: "/inner-entity", defaultAliases: ["/ie", "/is"], rawAlias: "mind", env, onSync: (l) => { synced = l; } });
+    assert(ok.includes("Active alias set to /mind"), `Expected set ok: ${ok}`);
+    assert.deepStrictEqual(synced, ["/mind"]);
+    const rx = A.buildMatcher("inner-entity", "/inner-entity", ["/ie", "/is"], env);
+    assert(rx.test("/mind -i") && rx.test("/inner-entity -i") && !rx.test("/ie -i"), "Matcher must match new alias & canonical only");
+
+    const rst = A.applyAliasCommand({ modId: "inner-entity", tag: "IE", canonicalPrefix: "/inner-entity", defaultAliases: ["/ie", "/is"], rawAlias: "reset", env, onSync: (l) => { synced = l; } });
+    assert(rst.includes("Reset aliases to default: /ie, /is"), `Expected reset ok: ${rst}`);
+    assert.deepStrictEqual(synced, ["/ie", "/is"]);
+    console.log("   ✔ 10. AIDStdio.alias (validation, collision check, matcher & reset) verified");
+}
+
 console.log("\n==================================================================");
 console.log("  🎉 ALL AID-STDIO TESTS PASSED (100% SUCCESS)");
 console.log("==================================================================");
