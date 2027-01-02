@@ -201,6 +201,55 @@ console.log("=================================================================="
     console.log("   ✔ 7. AIDStdio.wrapContextLore (custom header, no double-wrap, duplicate guard) verified");
 }
 
+// 8. Multi-module input cascade: subsequent module's beginModuleInput must NOT clobber earlier module's st._aid_fd
+{
+    const env = { state: {}, info: { actionCount: 12 }, storyCards: [] };
+    const ctx1 = AIDStdio.beginModuleInput("entity-tune", "/et list", env);
+    AIDStdio.commitModuleCommand("entity-tune", ctx1, { env, rawInput: "/et list", stdout: "/ET packs: ..." });
+    assert(env.state._aid_fd && env.state._aid_fd.ownerMod === "entity-tune", "Expected entity-tune to claim _aid_fd");
+    // Second module runs beginModuleInput in the same input hook on the same turn
+    AIDStdio.beginModuleInput("loca-lola", "/et list", env);
+    assert(env.state._aid_fd && env.state._aid_fd.ownerMod === "entity-tune", "Second module must NOT wipe earlier module's _aid_fd");
+    const flushedCtx = AIDStdio.flushModuleContext("entity-tune", "ctx", false, env);
+    assert.strictEqual(flushedCtx[0], "ctx", "Expected context text preserved when not >llm");
+    const flushedOut = AIDStdio.flushModuleOutput("entity-tune", "LLM output", env);
+    assert(flushedOut.handled && flushedOut.text.includes("/ET packs: ..."), "Expected entity-tune output to flush");
+    console.log("   ✔ 8. Multi-module input cascade preserves earlier module's _aid_fd");
+}
+
+// 9. _aid_fd boundary cases: stale turn cleanup, same-module retry reset, and allowAiTurn (>llm) lifecycle
+{
+    // Stale _aid_fd from turn 10 must be cleared on turn 11 by any module
+    const envStale = { state: {}, info: { actionCount: 10 }, storyCards: [] };
+    const c10 = AIDStdio.beginModuleInput("entity-tune", "/et list", envStale);
+    AIDStdio.commitModuleCommand("entity-tune", c10, { env: envStale, rawInput: "/et list", stdout: "old" });
+    envStale.info.actionCount = 11;
+    AIDStdio.beginModuleInput("loca-lola", "You walk into the tavern.", envStale);
+    assert.strictEqual(envStale.state._aid_fd, undefined, "Stale _aid_fd from previous actionCount must be cleared");
+
+    // Same-module retry on the same turn clears its own previous _aid_fd
+    const envRetry = { state: {}, info: { actionCount: 11 }, storyCards: [] };
+    const r1 = AIDStdio.beginModuleInput("entity-tune", "/et list", envRetry);
+    AIDStdio.commitModuleCommand("entity-tune", r1, { env: envRetry, rawInput: "/et list", stdout: "first" });
+    AIDStdio.beginModuleInput("entity-tune", "Hello world", envRetry);
+    assert.strictEqual(envRetry.state._aid_fd, undefined, "Same-module re-invocation on same turn must clear its prior _aid_fd");
+
+    // allowAiTurn = true (>llm / 4>card) preserves _aid_fd through context until output consumes it
+    const envAi = { state: {}, info: { actionCount: 12 }, storyCards: [] };
+    const cAi = AIDStdio.beginModuleInput("entity-tune", "/et list 1>llm 4>card(Trace)", envAi);
+    AIDStdio.commitModuleCommand("entity-tune", cAi, { env: envAi, rawInput: "/et list 1>llm 4>card(Trace)", stdout: "DATA" });
+    assert(envAi.state._aid_fd && envAi.state._aid_fd.allowAiTurn === true, "Expected allowAiTurn=true");
+    const ctxAi = AIDStdio.flushModuleContext("entity-tune", "Prompt base", false, envAi);
+    assert(ctxAi[0].includes("DATA"), "Expected >llm to inject stdout into context");
+    assert(envAi.state._aid_fd, "Expected _aid_fd preserved until output hook for allowAiTurn");
+    const outAi = AIDStdio.flushModuleOutput("entity-tune", "AI response", envAi);
+    assert(outAi.handled, "Expected 4>card to handle output");
+    assert.strictEqual(envAi.state._aid_fd, undefined, "Expected _aid_fd deleted after output flush");
+    const traceCard = envAi.storyCards.find(c => c.title === "Trace");
+    assert(traceCard && String(traceCard.entry || "").includes("AI response"), "Expected 4>card(Trace) to capture AI response");
+    console.log("   ✔ 9. _aid_fd boundary cases (stale turn cleanup, same-module retry, >llm + 4>card lifecycle) verified");
+}
+
 console.log("\n==================================================================");
 console.log("  🎉 ALL AID-STDIO TESTS PASSED (100% SUCCESS)");
 console.log("==================================================================");

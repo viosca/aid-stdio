@@ -1,6 +1,6 @@
 {
   "name": "aid-stdio",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Shared Unix-style FD 0-4 I/O redirection, Story Card target routing, targeted toast emission, and Multiplayer roster discovery for AI Dungeon scripts",
   "main": "src/stdio.js",
   "scripts": {

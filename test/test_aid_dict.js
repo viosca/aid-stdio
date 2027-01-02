@@ -213,4 +213,125 @@ test("unquoteValue unescapes \\n and parseSubsetYamlBody supports block scalar k
     assert.strictEqual(m.after, "listo");
 });
 
+test("SysDict lifecycle helpers: findPackCard, seedPacks, setPackEnabled, resetPack, getCatalogStatus", () => {
+    AIDDict.clearCache();
+    AIDDict.setActiveLang("en");
+    const cards = [];
+    const fantasy = {
+        id: "genre-fantasy",
+        title: "Dict Pack: genre-fantasy [ON]",
+        aliases: ["fantasy"],
+        entry: "id: genre-fantasy\nversion: 1.0.0\nlang: *\npriority: 50\nmode: merge",
+        description: "ec.banned_entities:\n  + goblin\n  + mana"
+    };
+    const medical = {
+        id: "frames-medical",
+        title: "Dict: Medical Overlay [ON]",
+        aliases: ["medical"],
+        entry: "id: frames-medical\nversion: 1.0.0\nlang: *\npriority: 50\nmode: merge",
+        description: "common.venues:\n  + infirmary"
+    };
+
+    // Initial seed adds both packs
+    let r = AIDDict.seedPacks([fantasy, medical], { storyCards: cards });
+    assert.strictEqual(r.added, 2);
+    assert.strictEqual(r.skipped, 0);
+    assert.strictEqual(cards.length, 2);
+
+    // Re-seeding is idempotent (skips existing)
+    r = AIDDict.seedPacks([fantasy, medical], { storyCards: cards });
+    assert.strictEqual(r.added, 0);
+    assert.strictEqual(r.skipped, 2);
+
+    // findPackCard matches by entry id, Dict/Dict Pack prefix, and fallback array
+    assert.strictEqual(AIDDict.findPackCard(cards, "genre-fantasy"), cards[0]);
+    assert.strictEqual(AIDDict.findPackCard(cards, "medical-overlay"), cards[1]);
+    assert.strictEqual(AIDDict.findPackCard(cards, ["nope", "genre-fantasy"]), cards[0]);
+    assert.strictEqual(AIDDict.findPackCard(cards, "missing"), null);
+
+    // Active pack resolves terms
+    assert(AIDDict.has("ec.banned_entities", "goblin", { storyCards: cards }));
+
+    // Custom edit survives toggling OFF/ON
+    cards[0].description += "\n  + troll";
+    const offRes = AIDDict.setPackEnabled(cards, "genre-fantasy", false);
+    assert.strictEqual(offRes.found, true);
+    assert.strictEqual(offRes.changed, true);
+    assert.strictEqual(offRes.enabled, false);
+    assert.strictEqual(cards[0].title, "Dict Pack: genre-fantasy [OFF]");
+    assert(!AIDDict.has("ec.banned_entities", "goblin", { storyCards: cards }));
+
+    // Re-seeding still skips [OFF] cards
+    r = AIDDict.seedPacks([fantasy], { storyCards: cards });
+    assert.strictEqual(r.added, 0);
+    assert.strictEqual(r.skipped, 1);
+
+    // Toggle back ON preserves custom edit
+    const onRes = AIDDict.setPackEnabled(cards, "genre-fantasy", true);
+    assert.strictEqual(onRes.changed, true);
+    assert(AIDDict.has("ec.banned_entities", "troll", { storyCards: cards }));
+
+    // getCatalogStatus reports on, off, and unseeded
+    AIDDict.setPackEnabled(cards, "frames-medical", false);
+    const scifi = {
+        id: "genre-scifi",
+        title: "Dict Pack: genre-scifi [ON]",
+        entry: "id: genre-scifi\nlang: *\npriority: 50",
+        description: "common.venues:\n  + starport"
+    };
+    const status = AIDDict.getCatalogStatus(cards, [fantasy, medical, scifi]);
+    assert.deepStrictEqual(
+        status.map(s => [s.id, s.status]),
+        [["genre-fantasy", "on"], ["frames-medical", "off"], ["genre-scifi", "unseeded"]]
+    );
+
+    // resetPack restores edited card & seeds missing card
+    const resetRes = AIDDict.resetPack(cards, fantasy);
+    assert.strictEqual(resetRes.action, "reset");
+    assert(!AIDDict.has("ec.banned_entities", "troll", { storyCards: cards }));
+    assert(AIDDict.has("ec.banned_entities", "goblin", { storyCards: cards }));
+
+    const seedResetRes = AIDDict.resetPack(cards, scifi);
+    assert.strictEqual(seedResetRes.action, "seeded");
+    assert.strictEqual(cards.length, 3);
+    assert(AIDDict.has("common.venues", "starport", { storyCards: cards }));
+});
+
+test("setPackEnabled missing pack returns found:false & mode:replace overrides lower priority", () => {
+    const cards = [
+        {
+            type: "SysDict",
+            title: "Dict Pack: base [ON]",
+            keys: "",
+            entry: "id: base\nlang: *\npriority: 20\nmode: merge",
+            description: "ec.banned_entities:\n  + goblin\n  + mana"
+        },
+        {
+            type: "SysDict",
+            title: "Dict Pack: override [ON]",
+            keys: "",
+            entry: "id: override\nlang: *\npriority: 60\nmode: replace",
+            description: "ec.banned_entities:\n  + laser"
+        },
+        {
+            type: "SysDict",
+            title: "Dict Pack: spanish-only [ON]",
+            keys: "",
+            entry: "id: spanish-only\nlang: es\npriority: 70\nmode: merge",
+            description: "common.honorifics:\n  + don\n  + doña"
+        }
+    ];
+    const miss = AIDDict.setPackEnabled(cards, "nonexistent-pack", false);
+    assert.deepStrictEqual({ found: miss.found, changed: miss.changed }, { found: false, changed: false });
+
+    AIDDict.setActiveLang("en");
+    assert(AIDDict.has("ec.banned_entities", "laser", { storyCards: cards }));
+    assert(!AIDDict.has("ec.banned_entities", "goblin", { storyCards: cards }), "mode:replace must discard lower-priority list entries");
+    assert(!AIDDict.has("common.honorifics", "don", { storyCards: cards }), "lang:es pack must be inactive when lang=en");
+
+    AIDDict.setActiveLang("es");
+    assert(AIDDict.has("common.honorifics", "don", { storyCards: cards }), "lang:es pack must activate when lang=es");
+    AIDDict.setActiveLang("en");
+});
+
 console.log(`test_aid_dict.js: ${passed} passed`);

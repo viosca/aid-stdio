@@ -778,7 +778,20 @@
 
     function beginModuleInput(modId, rawInput, env = {}) {
         const st = env.state || (typeof state === "object" ? state : null);
-        if (st && st._aid_fd) delete st._aid_fd;
+        const turnNum = env.info && Number.isInteger(env.info.actionCount) ? env.info.actionCount : -1;
+        if (st && st._aid_fd) {
+            const sameTurnClaimed = Boolean(
+                st._aid_fd.ownerMod &&
+                st._aid_fd.ownerMod !== modId &&
+                st._aid_fd.flushed &&
+                !st._aid_fd.flushed.context &&
+                !st._aid_fd.flushed.output &&
+                (turnNum < 0 || st._aid_fd.turn === turnNum)
+            );
+            if (!sameTurnClaimed) {
+                delete st._aid_fd;
+            }
+        }
 
         const roster = AIDMp ? AIDMp.discoverRoster({ info: env.info, storyCards: env.storyCards }) : { players: [], aliasToCanon: {}, groups: {}, isMultiplayer: false };
         const cscp = env.cscp || (typeof globalThis !== "undefined" ? globalThis.AID_CSCP : null);
